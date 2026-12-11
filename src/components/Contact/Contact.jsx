@@ -13,12 +13,15 @@ function Contact() {
   });
 
   const [loading, setLoading] = useState(false);
+  const [status, setStatus] = useState("");
 
   const handleChange = (e) => {
     setForm({
       ...form,
       [e.target.name]: e.target.value,
     });
+
+    setStatus("");
   };
 
   const handleSubmit = async (e) => {
@@ -27,6 +30,7 @@ function Contact() {
     if (loading) return;
 
     setLoading(true);
+    setStatus("");
 
     try {
       const response = await fetch(
@@ -54,7 +58,7 @@ function Contact() {
         );
       }
 
-      alert("Thank you! Your inquiry has been sent.");
+      setStatus("success");
 
       setForm({
         name: "",
@@ -67,10 +71,7 @@ function Contact() {
 
     } catch (error) {
       console.error("Submission Error:", error);
-
-      alert(
-        "Sorry, your inquiry could not be sent. Please try again."
-      );
+      setStatus("error");
 
     } finally {
       setLoading(false);
@@ -202,6 +203,27 @@ function Contact() {
               : "Send Inquiry"}
           </button>
 
+          <div aria-live="polite">
+            {status === "success" && (
+              <div className="formSuccess">
+                <strong>✓ Thank you for your inquiry!</strong>
+                <p>
+                  Your message has been sent successfully.
+                  Our team will be in touch with you shortly.
+                </p>
+              </div>
+            )}
+
+            {status === "error" && (
+              <div className="formError">
+                <strong>Unable to send your inquiry.</strong>
+                <p>
+                  Please try again or contact us directly by email.
+                </p>
+              </div>
+            )}
+          </div>
+
         </form>
 
       </div>
@@ -211,3 +233,4 @@ function Contact() {
 }
 
 export default Contact;
+
