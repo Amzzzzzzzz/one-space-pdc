@@ -1,78 +1,90 @@
+
 import { useState } from "react";
 import "./Contact.css";
-import { supabase } from "../../lib/supabase";
 
 function Contact() {
-
-
   const [form, setForm] = useState({
-  name: "",
-  email: "",
-  phone: "",
-  company: "",
-  service: "",
-  message: "",
-});
-
-const [loading, setLoading] = useState(false);
-
-const handleChange = (e) => {
-  setForm({
-    ...form,
-    [e.target.name]: e.target.value,
+    name: "",
+    email: "",
+    phone: "",
+    company: "",
+    service: "",
+    message: "",
   });
-};
 
-const handleSubmit = async (e) => {
-  e.preventDefault();
+  const [loading, setLoading] = useState(false);
 
-  setLoading(true);
+  const handleChange = (e) => {
+    setForm({
+      ...form,
+      [e.target.name]: e.target.value,
+    });
+  };
 
-const { error } = await supabase
-  .from("enquiries")
-  .insert([form]);
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
-if (error) {
-  setLoading(false);
-  alert(error.message);
-  return;
-}
+    if (loading) return;
 
+    setLoading(true);
 
-const { error: emailError } = await supabase.functions.invoke(
-  "send-enquiry-email",
-  {
-    body: form,
-  }
-);
+    try {
+      const response = await fetch(
+        "https://api.web3forms.com/submit",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            access_key: "393008b1-5d91-4cf9-ac66-bdc6c17ec3d5",
+            subject: "New Inquiry - One Space PDC",
+            from_name: "One Space PDC Website",
+            ...form,
+          }),
+        }
+      );
 
-if (emailError) {
-  console.error("Email Error:", emailError);
-}
+      const result = await response.json();
 
-setLoading(false);
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.message || "Submission failed"
+        );
+      }
 
-alert("Thank you! Your inquiry has been sent.");
+      alert("Thank you! Your inquiry has been sent.");
 
-setForm({
-  name: "",
-  email: "",
-  phone: "",
-  company: "",
-  service: "",
-  message: "",
-});
+      setForm({
+        name: "",
+        email: "",
+        phone: "",
+        company: "",
+        service: "",
+        message: "",
+      });
 
-};
+    } catch (error) {
+      console.error("Submission Error:", error);
+
+      alert(
+        "Sorry, your inquiry could not be sent. Please try again."
+      );
+
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
-
     <section id="contact" className="contact">
 
       <h2>Let's Discuss Your Next Project</h2>
 
       <p className="contactIntro">
         Whether you're planning a new facility, redesigning an existing
-        workspace, or looking to optimise your current environment,
+        workspace, or looking to optimize your current environment,
         we'd love to hear from you.
       </p>
 
@@ -105,92 +117,90 @@ setForm({
         </div>
 
         <form
-  className="contactForm"
-  onSubmit={handleSubmit}
->
+          className="contactForm"
+          onSubmit={handleSubmit}
+        >
 
-<input
-  type="text"
-  name="name"
-  placeholder="Your Name"
-  value={form.name}
-  onChange={handleChange}
-  required
-/>
+          <input
+            type="text"
+            name="name"
+            placeholder="Your Name"
+            value={form.name}
+            onChange={handleChange}
+            required
+          />
 
-<input
-  type="email"
-  name="email"
-  placeholder="Email Address"
-  value={form.email}
-  onChange={handleChange}
-  required
-/>
+          <input
+            type="email"
+            name="email"
+            placeholder="Email Address"
+            value={form.email}
+            onChange={handleChange}
+            required
+          />
 
-<input
-  type="tel"
-  name="phone"
-  placeholder="Phone Number"
-  value={form.phone}
-  onChange={handleChange}
-/>
+          <input
+            type="tel"
+            name="phone"
+            placeholder="Phone Number"
+            value={form.phone}
+            onChange={handleChange}
+          />
 
-<input
-  type="text"
-  name="company"
-  placeholder="Company (Optional)"
-  value={form.company}
-  onChange={handleChange}
-/>
+          <input
+            type="text"
+            name="company"
+            placeholder="Company (Optional)"
+            value={form.company}
+            onChange={handleChange}
+          />
 
-<select
-  name="service"
-  value={form.service}
-  onChange={handleChange}
-  required
->
+          <select
+            name="service"
+            value={form.service}
+            onChange={handleChange}
+            required
+          >
 
-  <option value="">
-    Select a Service
-  </option>
+            <option value="">
+              Select a Service
+            </option>
 
-  <option value="Space Audit">
-    Space Audit
-  </option>
+            <option value="Space Audit">
+              Space Audit
+            </option>
 
-  <option value="Space Planning & Design">
-    Space Planning & Design
-  </option>
+            <option value="Space Planning & Design">
+              Space Planning & Design
+            </option>
 
-  <option value="Master Planning">
-    Master Planning
-  </option>
+            <option value="Master Planning">
+              Master Planning
+            </option>
 
-  <option value="Consultation">
-    Consultation
-  </option>
+            <option value="Consultation">
+              Consultation
+            </option>
 
-</select>
+          </select>
 
-<textarea
-  rows="6"
-  name="message"
-  placeholder="Tell us about your project..."
-  value={form.message}
-  onChange={handleChange}
-  required
-/>
+          <textarea
+            rows="6"
+            name="message"
+            placeholder="Tell us about your project..."
+            value={form.message}
+            onChange={handleChange}
+            required
+          />
 
-<button
-  type="submit"
-  disabled={loading}
->
-
-  {loading
-    ? "Sending..."
-    : "Send Inquiry"}
-
-</button>
+          <button
+            type="submit"
+            disabled={loading}
+          >
+            {loading
+              ? "Sending..."
+              : "Send Inquiry"}
+          </button>
 
         </form>
 
